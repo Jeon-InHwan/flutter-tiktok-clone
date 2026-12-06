@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:tiktok_clone/constants/breakpoints.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -10,193 +12,180 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _notifications = false;
-  void _onNotificationChanged(bool? newValue) {
+  bool _switchturn = false;
+
+  void _onNotificationsChanged(bool? newValue) {
     if (newValue == null) return;
     setState(() {
       _notifications = newValue;
     });
   }
 
+  void _onSwitchTouched(bool? newValue) {
+    if (newValue == null) return;
+    setState(() {
+      _switchturn = newValue;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
-      body: ListView(
-        children: [
-          Switch(value: _notifications, onChanged: _onNotificationChanged),
-          CupertinoSwitch(
-            value: _notifications,
-            onChanged: _onNotificationChanged,
-          ),
-          Switch.adaptive(
-            value: _notifications,
-            onChanged: _onNotificationChanged,
-          ),
-          SwitchListTile(
-            value: _notifications,
-            onChanged: _onNotificationChanged,
-            title: const Text("Enable noticifactions"),
-            subtitle: const Text("Subtitle"),
-          ),
-          SwitchListTile.adaptive(
-            value: _notifications,
-            onChanged: _onNotificationChanged,
-            title: const Text("Enable noticifactions"),
-          ),
-          Checkbox(value: _notifications, onChanged: _onNotificationChanged),
-          CheckboxListTile(
-            checkColor: Colors.white,
-            activeColor: Colors.black,
-            value: _notifications,
-            onChanged: _onNotificationChanged,
-            title: const Text("Enable noticifactions"),
-          ),
-          ListTile(
-            onTap: () async {
-              final date = await showDatePicker(
-                context: context,
-                firstDate: DateTime(1980),
-                lastDate: DateTime(2030),
-              );
-              print(date);
-              final time = await showTimePicker(
-                context: context,
-                initialTime: TimeOfDay.now(),
-              );
-              print(date);
-              final booking = await showDateRangePicker(
-                context: context,
-                firstDate: DateTime(1980),
-                lastDate: DateTime(2030),
-                builder: (context, child) {
-                  return Theme(
-                    data: Theme.of(context).copyWith(
-                      colorScheme: const ColorScheme.light(
-                        primary: Colors.black,
-                        onPrimary: Colors.white,
-                        surface: Colors.white,
-                        onSurface: Colors.black,
-                      ),
-                      appBarTheme: const AppBarTheme(
-                        backgroundColor: Colors.black,
-                        foregroundColor: Colors.white,
-                      ),
-                    ),
-                    child: child!,
+      appBar: AppBar(elevation: 0, title: const Text('Settings')),
+      body: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: Breakpoints.sm),
+          child: ListView(
+            children: [
+              SwitchListTile.adaptive(
+                value: _switchturn,
+                onChanged: _onSwitchTouched,
+                title: const Text('Enable notifications'),
+                subtitle: const Text(
+                  'The timely information will be delivered',
+                ),
+              ),
+              CheckboxListTile(
+                activeColor: Colors.black,
+                checkColor: Colors.white,
+                value: _notifications,
+                onChanged: _onNotificationsChanged,
+                title: const Text('Marketing Emails'),
+                subtitle: const Text('Monthly newsletter will be sent to you'),
+              ),
+              ListTile(
+                onTap: () async {
+                  final date = await showDatePicker(
+                    context: context,
+                    initialDate: DateTime.now(),
+                    firstDate: DateTime(1960),
+                    lastDate: DateTime(2030),
+                  );
+                  print(date);
+                  final time = await showTimePicker(
+                    context: context,
+                    initialTime: TimeOfDay.now(),
+                  );
+                  print(time);
+                  final booking = await showDateRangePicker(
+                    context: context,
+                    barrierColor: Colors.teal,
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(2030),
+                    builder: (context, child) {
+                      return Theme(
+                        data: ThemeData(
+                          appBarTheme: const AppBarTheme(
+                            foregroundColor: Colors.white,
+                            backgroundColor: Colors.black,
+                          ),
+                        ),
+                        child: child!,
+                      );
+                    },
+                  );
+                  print(booking);
+                },
+                title: const Text('What is your birthday?'),
+                subtitle: const Text('I need to know!'),
+              ),
+              ListTile(
+                title: const Text('Log out (iOS)'),
+                textColor: Colors.red,
+                onTap: () {
+                  showCupertinoDialog(
+                    //showCupertinoModalPopup :
+                    //when the user click the outside of popup, it is dismissed.
+                    // When you want the user must click the answer at the popup, use
+                    // 'showCupertinoDialog'.
+                    context: context,
+                    builder:
+                        (context) => CupertinoAlertDialog(
+                          title: const Text('Are you sure?'),
+                          content: const Text('We will wait for you'),
+                          actions: [
+                            CupertinoDialogAction(
+                              onPressed: () => Navigator.of(context).pop(),
+                              child: const Text('No'),
+                            ),
+                            CupertinoDialogAction(
+                              onPressed: () => Navigator.of(context).pop(),
+                              isDestructiveAction: true,
+                              child: const Text('Yes'),
+                            ),
+                          ],
+                        ),
                   );
                 },
-              );
-              print(booking);
-            },
-            title: const Text(
-              'What is your birthday?',
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-            subtitle: const Text("Subtitle"),
-          ),
-          ListTile(
-            title: const Text("Log out (iOS)"),
-            textColor: Colors.red,
-            onTap: () {
-              showCupertinoDialog(
-                context: context,
-                builder:
-                    (context) => CupertinoAlertDialog(
-                      title: const Text("Are you sure?"),
-                      content: const Text("Please don't go!"),
-                      actions: [
-                        CupertinoDialogAction(
-                          child: const Text("No"),
-                          onPressed: () => Navigator.of(context).pop(),
+              ),
+              ListTile(
+                title: const Text('Log out (Android)'),
+                textColor: Colors.red,
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder:
+                        (context) => AlertDialog(
+                          icon: const FaIcon(FontAwesomeIcons.faceSadCry),
+                          title: const Text('Are you sure?'),
+                          content: const Text('We will wait for you'),
+                          actions: [
+                            IconButton(
+                              onPressed: () => Navigator.of(context).pop(),
+                              icon: const FaIcon(FontAwesomeIcons.ban),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.of(context).pop(),
+                              child: const Text('Yes'),
+                            ),
+                          ],
                         ),
-                        CupertinoDialogAction(
-                          onPressed: () => Navigator.of(context).pop(),
-                          isDestructiveAction: true,
-                          child: const Text("Yes"),
+                  );
+                },
+              ),
+              ListTile(
+                title: const Text('Log out (iOS / Bottom)'),
+                textColor: Colors.red,
+                onTap: () {
+                  showCupertinoModalPopup(
+                    context: context,
+                    builder:
+                        (context) => CupertinoActionSheet(
+                          title: const Text('Are you sure?'),
+                          message: const Text('Please don\'t go'),
+                          actions: [
+                            CupertinoActionSheetAction(
+                              isDefaultAction: true,
+                              onPressed: () => Navigator.of(context).pop(),
+                              child: const Text('Not log out'),
+                            ),
+                            CupertinoActionSheetAction(
+                              isDestructiveAction: true,
+                              onPressed: () => Navigator.of(context).pop(),
+                              child: const Text('log out'),
+                            ),
+                          ],
                         ),
-                      ],
+                  );
+                },
+              ),
+              ListTile(
+                onTap:
+                    () => showAboutDialog(
+                      context: context,
+                      applicationVersion: "1.0.0",
+                      applicationLegalese: "All rights reserved to INHWAN",
                     ),
-              );
-            },
+                title: const Text(
+                  'About',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: const Text("About this app ..."),
+              ),
+              // const AboutListTile()
+            ],
           ),
-          ListTile(
-            title: const Text("Log out (Android)"),
-            textColor: Colors.red,
-            onTap: () {
-              showDialog(
-                context: context,
-                builder:
-                    (context) => AlertDialog(
-                      title: const Text("Are you sure?"),
-                      content: const Text("Please don't go!"),
-                      actions: [
-                        TextButton(
-                          child: const Text("No"),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                        TextButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: const Text("Yes"),
-                        ),
-                      ],
-                    ),
-              );
-            },
-          ),
-          ListTile(
-            title: const Text("Log out (showCupertinoModalPopup)"),
-            textColor: Colors.red,
-            onTap: () {
-              showCupertinoModalPopup(
-                context: context,
-                builder:
-                    (context) => CupertinoAlertDialog(
-                      title: const Text("Are you sure?"),
-                      content: const Text("Please don't go!"),
-                      actions: [
-                        CupertinoDialogAction(
-                          child: const Text("No"),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                        CupertinoDialogAction(
-                          onPressed: () => Navigator.of(context).pop(),
-                          isDestructiveAction: true,
-                          child: const Text("Yes"),
-                        ),
-                      ],
-                    ),
-              );
-            },
-          ),
-          ListTile(
-            title: const Text("Log out (iOS / Bottom)"),
-            textColor: Colors.red,
-            onTap: () {
-              showCupertinoModalPopup(
-                context: context,
-                builder:
-                    (context) => CupertinoActionSheet(
-                      title: const Text("Are you sure?"),
-                      message: const Text("Please don't go"),
-                      actions: [
-                        CupertinoActionSheetAction(
-                          isDefaultAction: true,
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: const Text("Not log out"),
-                        ),
-                        CupertinoActionSheetAction(
-                          isDestructiveAction: true,
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: const Text("Yes, Log out"),
-                        ),
-                      ],
-                    ),
-              );
-            },
-          ),
-
-          const AboutListTile(),
-        ],
+        ),
       ),
     );
   }
